@@ -1,27 +1,35 @@
 # dockerfile-generator
 
-Generate optimized, multi-stage Dockerfiles for Node.js, Python, Go, Rust, and Java projects.
+Generates optimized, multi-stage Dockerfiles with best practices for any supported language and framework.
 
 ## Quick Start
 
 ```bash
-./scripts/run.sh --lang node
-./scripts/run.sh --lang python --framework flask --port 5000
-./scripts/run.sh --lang go > Dockerfile
+./scripts/run.sh node express
+./scripts/run.sh python flask --port 5000
+./scripts/run.sh go gin --output Dockerfile
+./scripts/run.sh rust actix
+./scripts/run.sh java spring
 ```
 
-## Pipeline
+## Supported Languages
 
-```bash
-./scripts/run.sh --lang node | ./scripts/validate.sh > Dockerfile
-```
+- **Node.js** — Alpine-based, supports npm/yarn/pnpm lockfiles
+- **Python** — Slim-based with virtualenv, supports Flask/FastAPI
+- **Go** — Static binary with Alpine runtime
+- **Rust** — Musl-based static binary with dependency caching
+- **Java** — Temurin JDK/JRE with Gradle and Maven support
 
-## Testing
+## Features
 
-```bash
-./scripts/test.sh
-```
+Every generated Dockerfile includes:
+
+- Multi-stage build for minimal image size
+- Dependency caching layer
+- Non-root user (`appuser`)
+- Health check endpoint
+- `.dockerignore` recommendations
 
 ## Prerequisites
 
-- Bash 4+
+- `bash`

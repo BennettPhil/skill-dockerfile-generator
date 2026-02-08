@@ -1,6 +1,6 @@
 ---
 name: dockerfile-generator
-description: Generate optimized multi-stage Dockerfiles for Node.js, Python, Go, Rust, and Java projects
+description: Generates optimized, multi-stage Dockerfiles with best practices for any supported language and framework.
 version: 0.1.0
 license: Apache-2.0
 ---
@@ -9,43 +9,40 @@ license: Apache-2.0
 
 ## Purpose
 
-A composable tool that generates optimized, multi-stage Dockerfiles following best practices. Given a language and framework, it produces a Dockerfile with proper layer caching, security hardening (non-root user), and minimal image size. Supports Node.js, Python, Go, Rust, and Java.
+Generate production-ready, multi-stage Dockerfiles optimized for layer caching, image size, and security. Given a language (and optional framework), this skill produces a Dockerfile following current best practices including non-root user setup, health checks, and minimal final images.
 
-## Scripts Overview
+## Instructions
 
-| Script | Description |
-|--------|-------------|
-| `scripts/run.sh` | Main entry point — generates a Dockerfile for the given language |
-| `scripts/generate.sh` | Core Dockerfile template generator |
-| `scripts/validate.sh` | Validates generated Dockerfiles for common issues |
-| `scripts/install.sh` | Checks for required dependencies |
-| `scripts/test.sh` | Runs tests against all supported languages |
+When invoked, follow these steps:
 
-## Pipeline Examples
+1. **Identify the target language and framework.** Accept one of: `node`, `python`, `go`, `rust`, `java`. An optional framework hint (e.g., `express`, `flask`, `gin`, `actix`, `spring`) refines the template.
 
-```bash
-# Generate and validate
-./scripts/run.sh --lang node --framework express | ./scripts/validate.sh
+2. **Run the generator script.** Execute `scripts/run.sh <language> [framework]` to produce the Dockerfile content to stdout.
 
-# Generate, validate, and save
-./scripts/run.sh --lang python --framework flask | ./scripts/validate.sh > Dockerfile
-```
+3. **Write the output.** Save the generated Dockerfile to the user's desired location (default: `./Dockerfile`).
 
-## Inputs and Outputs
+## Inputs
 
-**run.sh / generate.sh**:
-- stdin: not used
-- stdout: generated Dockerfile content
-- args: `--lang <language>`, `--framework <framework>` (optional), `--port <port>` (optional)
+| Input       | Required | Description                                      |
+|-------------|----------|--------------------------------------------------|
+| `language`  | Yes      | One of: `node`, `python`, `go`, `rust`, `java`  |
+| `framework` | No       | Framework hint (e.g., `express`, `flask`, `gin`) |
+| `--port`    | No       | Application port for EXPOSE/healthcheck (default: 3000 for node, 8000 for python, 8080 for go/java, 8080 for rust) |
+| `--output`  | No       | Output file path (default: stdout)               |
 
-**validate.sh**:
-- stdin: Dockerfile content
-- stdout: validation report or passthrough of valid Dockerfile
-- exit: 0 if valid, 1 if issues found
+## Outputs
 
-## Environment Variables
+A complete multi-stage Dockerfile printed to stdout (or written to `--output`). Every generated Dockerfile includes:
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `DOCKER_BASE_IMAGE` | (per language) | Override the base image |
-| `DOCKER_PORT` | `3000` | Application port to expose |
+- Multi-stage build (builder + runtime stages)
+- Dependency caching layer (copies lockfile first)
+- Non-root user (`appuser`) in the runtime stage
+- `HEALTHCHECK` instruction
+- Minimal runtime image (alpine or distroless where appropriate)
+- `.dockerignore` recommendations printed as comments
+
+## Constraints
+
+- Requires `bash` (no external dependencies).
+- Does not inspect the user's project files — it generates a template based on language/framework conventions.
+- The generated Dockerfile is a starting point; users should adjust paths and commands for their specific project.
